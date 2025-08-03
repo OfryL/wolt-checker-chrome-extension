@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Wolt Restaurant Status Checker",
+  "version": "1.0",
+  "description": "Monitors Vitrina restaurant on Wolt and notifies when it opens",
+  "permissions": [
+    "notifications",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://wolt.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon.png",
+      "48": "icon.png",
+      "128": "icon.png"
+    }
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://wolt.com/*"],
+      "js": ["content.js"]
+    }
+  ]
+}

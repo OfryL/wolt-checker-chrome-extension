@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 300px;
+      padding: 15px;
+      font-family: Arial, sans-serif;
+    }
+    
+    h2 {
+      margin-top: 0;
+      color: #333;
+    }
+    
+    .status-section {
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+    
+    .status-item {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    
+    .status-value {
+      font-weight: bold;
+    }
+    
+    .open {
+      color: #4CAF50;
+    }
+    
+    .closed {
+      color: #f44336;
+    }
+    
+    .monitoring {
+      color: #2196F3;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+    
+    .start-btn {
+      background-color: #4CAF50;
+      color: white;
+    }
+    
+    .start-btn:hover {
+      background-color: #45a049;
+    }
+    
+    .stop-btn {
+      background-color: #f44336;
+      color: white;
+    }
+    
+    .stop-btn:hover {
+      background-color: #da190b;
+    }
+    
+    .check-btn {
+      background-color: #2196F3;
+      color: white;
+    }
+    
+    .check-btn:hover {
+      background-color: #0b7dda;
+    }
+    
+    .settings {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+    }
+    
+    .interval-input {
+      width: 60px;
+      padding: 4px;
+      margin: 0 5px;
+    }
+    
+    .url-input {
+      width: 100%;
+      padding: 6px;
+      margin-top: 5px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    
+    .link {
+      display: block;
+      margin-top: 10px;
+      color: #2196F3;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    
+    .link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <h2>Wolt Restaurant Checker</h2>
+  
+  <div class="status-section">
+    <div class="status-item">
+      <span>Monitoring:</span>
+      <span id="monitoring-status" class="status-value">Loading...</span>
+    </div>
+    <div class="status-item">
+      <span>Restaurant Status:</span>
+      <span id="restaurant-status" class="status-value">Unknown</span>
+    </div>
+    <div class="status-item">
+      <span>Last Checked:</span>
+      <span id="last-checked" class="status-value">Never</span>
+    </div>
+  </div>
+  
+  <div class="button-group">
+    <button id="start-monitoring" class="start-btn">Start</button>
+    <button id="stop-monitoring" class="stop-btn">Stop</button>
+    <button id="check-now" class="check-btn">Check Now</button>
+  </div>
+  
+  <div class="settings">
+    <label>
+      Restaurant URL:
+      <input type="url" id="url-input" class="url-input" placeholder="https://wolt.com/..." value="https://wolt.com/en/isr/tel-aviv/restaurant/vitrina">
+    </label>
+    
+    <label style="margin-top: 10px; display: block;">
+      Check interval:
+      <input type="number" id="interval-input" class="interval-input" min="30" max="3600" value="60">
+      seconds
+    </label>
+  </div>
+  
+  <a href="#" id="restaurant-link" target="_blank" class="link">
+    Open Restaurant →
+  </a>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
