@@ -2,6 +2,34 @@
 
 A Chrome extension that monitors Wolt restaurants and notifies you when they change from "Schedule order" (closed) to open status.
 
+## Changelog
+
+### Version 1.4
+- Added detection for "Offline" status indicator
+- Created comprehensive test scripts for live testing
+- Improved detection accuracy for various closed states
+
+### Version 1.3
+- Added detection for "This restaurant is not accepting orders right now" popup
+- Improved timing of status checks to catch popups that appear on page load
+- Added multiple check intervals to ensure popups are detected
+- Popup detection now has highest priority in determining restaurant status
+
+### Version 1.2
+- Complete overhaul of detection logic based on delivery time estimation
+- Restaurant is now considered OPEN when immediate delivery time is shown (e.g., "15-25 min")
+- Restaurant is considered CLOSED when you must schedule a future delivery time
+- Fixed issue where "Add" buttons for future orders were incorrectly indicating an open restaurant
+- Improved detection of time picker modals and scheduling interfaces
+- Better handling of edge cases
+
+### Version 1.1
+- Fixed false positive detection where open restaurants were incorrectly marked as closed
+- Improved detection algorithm to better identify active "Add to cart" buttons
+- Added support for detecting price buttons (e.g., "€12.90") as indicators of an open restaurant
+- Enhanced logging for easier debugging
+- More accurate detection of schedule order indicators
+
 ## Features
 
 - **Configurable URL**: Monitor any Wolt restaurant by entering its URL

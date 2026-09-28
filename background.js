@@ -71,29 +71,81 @@ async function checkRestaurantStatus() {
 
 // Function to check if restaurant is in "Schedule order" mode
 function checkIfScheduleOrder(doc) {
-  // Check for various indicators of closed/schedule order status
-  const textContent = doc.body.textContent.toLowerCase();
+  console.log('Background: Checking restaurant status from HTML...');
   
-  // Look for schedule order text
-  if (textContent.includes('schedule order') || 
-      textContent.includes('schedule delivery') ||
-      textContent.includes('closed')) {
-    return true;
-  }
+  // The KEY indicator: Check for immediate delivery time estimation
+  let hasImmediateDeliveryTime = false;
+  let deliveryTimeText = '';
   
-  // Look for specific UI elements that indicate scheduling
-  const buttons = doc.querySelectorAll('button');
-  for (const button of buttons) {
-    if (button.textContent.toLowerCase().includes('schedule')) {
-      return true;
+  // Look for delivery time indicators in the HTML
+  const allText = doc.body.textContent || '';
+  const deliveryTimeMatches = allText.match(/\d+[-–]\d+\s*(min|minutes)/gi) || 
+                              allText.match(/delivered\s+by\s+\d{1,2}:\d{2}/gi) ||
+                              allText.match(/delivery:\s*\d+[-–]\d+\s*(min|minutes)/gi);
+  
+  if (deliveryTimeMatches && deliveryTimeMatches.length > 0) {
+    // Found potential delivery time - but need to verify it's not in a schedule context
+    const elements = doc.querySelectorAll('*');
+    for (const element of elements) {
+      const text = element.textContent || '';
+      if (text.match(/\d+[-–]\d+\s*(min|minutes)/i) && 
+          !element.className.includes('schedule') && 
+          !element.className.includes('closed')) {
+        hasImmediateDeliveryTime = true;
+        deliveryTimeText = text;
+        console.log('Background: Found delivery time estimation:', deliveryTimeText);
+        break;
+      }
     }
   }
   
-  // Look for time picker elements which indicate scheduling
-  const hasTimePicker = doc.querySelector('[data-testid*="time-picker"]') !== null ||
-                       doc.querySelector('[class*="schedule"]') !== null;
+  // Check for explicit closed indicators
+  let isExplicitlyClosed = false;
+  let hasScheduleIndicators = false;
   
-  return hasTimePicker;
+  // Look for schedule buttons
+  const buttons = doc.querySelectorAll('button');
+  for (const button of buttons) {
+    const buttonText = button.textContent ? button.textContent.toLowerCase() : '';
+    if (buttonText.includes('schedule order') || 
+        buttonText.includes('schedule delivery') ||
+        buttonText.includes('pre-order') ||
+        buttonText.includes('select delivery time')) {
+      hasScheduleIndicators = true;
+      console.log('Background: Found schedule button');
+    }
+  }
+  
+  // Check for closed status in prominent locations
+  const headers = doc.querySelectorAll('h1, h2, h3, [class*="status"], [class*="badge"]');
+  for (const header of headers) {
+    const text = header.textContent ? header.textContent.toLowerCase() : '';
+    if (text === 'closed' || text.includes('currently closed') || text.includes('opens at')) {
+      isExplicitlyClosed = true;
+      console.log('Background: Found explicit closed indicator');
+      break;
+    }
+  }
+  
+  // DECISION LOGIC
+  let isScheduleOrder = true; // Default to closed
+  
+  if (hasImmediateDeliveryTime && !hasScheduleIndicators) {
+    // Has delivery time and no scheduling = OPEN
+    isScheduleOrder = false;
+    console.log('Background: Restaurant detected as OPEN - immediate delivery available');
+  } else if (isExplicitlyClosed || hasScheduleIndicators) {
+    // Explicitly closed or requires scheduling = CLOSED
+    isScheduleOrder = true;
+    console.log('Background: Restaurant detected as CLOSED');
+  } else if (hasImmediateDeliveryTime) {
+    // Has delivery time as primary indicator = likely OPEN
+    isScheduleOrder = false;
+    console.log('Background: Restaurant detected as OPEN - based on delivery time');
+  }
+  
+  console.log(`Background: Final status: ${isScheduleOrder ? 'CLOSED' : 'OPEN'}`);
+  return isScheduleOrder;
 }
 
 // Show notification

@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Wolt Restaurant Status Checker",
-  "version": "1.0",
+  "version": "1.4.1",
   "description": "Monitors Vitrina restaurant on Wolt and notifies when it opens",
   "permissions": [
     "notifications",
     "alarms",
-    "storage"
+    "storage",
+    "tabs"
   ],
   "host_permissions": [
     "https://wolt.com/*"

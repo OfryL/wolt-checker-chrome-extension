@@ -36,6 +36,7 @@ function updateUI() {
       } else {
         restaurantStatus.textContent = 'Unknown';
         restaurantStatus.className = 'status-value';
+        console.log('Unknown status - lastStatus:', response.lastStatus);
       }
       
       // Update last checked time
@@ -74,17 +75,36 @@ stopBtn.addEventListener('click', () => {
 });
 
 // Check now
-checkNowBtn.addEventListener('click', () => {
+checkNowBtn.addEventListener('click', async () => {
   checkNowBtn.disabled = true;
   checkNowBtn.textContent = 'Checking...';
   
-  chrome.runtime.sendMessage({ action: 'checkNow' }, (response) => {
-    setTimeout(() => {
-      checkNowBtn.disabled = false;
-      checkNowBtn.textContent = 'Check Now';
-      updateUI();
-    }, 2000);
-  });
+  // First try to get the active tab and send message to content script
+  try {
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (activeTab && activeTab.url && activeTab.url.includes('wolt.com')) {
+      // Send message directly to content script
+      chrome.tabs.sendMessage(activeTab.id, { action: 'checkStatus' }, (response) => {
+        if (chrome.runtime.lastError) {
+          console.error('Content script not responding:', chrome.runtime.lastError);
+          // Fall back to background check
+          chrome.runtime.sendMessage({ action: 'checkNow' });
+        }
+      });
+    } else {
+      // Not on a Wolt page, use background check
+      chrome.runtime.sendMessage({ action: 'checkNow' });
+    }
+  } catch (error) {
+    console.error('Error checking status:', error);
+    chrome.runtime.sendMessage({ action: 'checkNow' });
+  }
+  
+  setTimeout(() => {
+    checkNowBtn.disabled = false;
+    checkNowBtn.textContent = 'Check Now';
+    updateUI();
+  }, 2000);
 });
 
 // Load saved settings
